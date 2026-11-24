@@ -178,7 +178,6 @@ export const programas = [
         titulo: 'COMPONENTES FINANCIABLES',
         subitems: [
           'Contratación de servicios profesionales necesarios para la presentación formal del proyecto en el Registro de Productores, Comerciantes e Industriales Mineros.',
-          'Realización de análisis de muestras necesarios para la presentación formal del proyecto.',
           'Certificaciones necesarias para la obtención del Registro de Productores, Comerciantes e Industriales Mineros.',
         ],
       },
@@ -316,7 +315,7 @@ export const programas = [
         titulo: 'GARANTÍA',
         subitems: [
           'Cheque de pago diferido propio o de terceros.',
-          'Cheque físico: fotografía clara del cheque en blanco con sus datos identificatorios.',
+          'Cheque físico: fotografía clara del cheque sin completar con sus datos identificatorios.',
           'Echeq: captura de pantalla de la simulación con razón social o nombre/apellido del librador y CUIT.',
           'Requisitos del Librador/Garante: deben figurar en "Situación Normal" (Categoría 1) en la Central de Deudores del BCRA y en el registro de cheques rechazados.',
           'Una vez aprobado el crédito, el cheque deberá entregarse en guarda a la Agencia por el 50% del monto aprobado más intereses (50% Tasa BADLAR).',

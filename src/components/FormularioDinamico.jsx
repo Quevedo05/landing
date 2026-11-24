@@ -4,7 +4,7 @@ import { crearTicket } from '../services/tickets.service.js'
 
 const EXPLICACION_CHEQUE = `Documentación a adjuntar para la evaluación crediticia del garante:
 
-• En caso de presentar cheque de pago diferido físico, deberá adjuntarse una fotografía clara del cheque en blanco, donde se visualicen correctamente sus datos identificatorios.
+• En caso de presentar cheque de pago diferido físico, deberá adjuntarse una fotografía clara del cheque sin completar, donde se visualicen correctamente sus datos identificatorios.
 
 • En caso de presentar cheque electrónico (Echeq), deberá adjuntarse una captura de pantalla de la simulación del cheque, en la que consten de manera visible la razón social o nombre y apellido del librador y su CUIT.
 
