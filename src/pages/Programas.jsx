@@ -2,15 +2,16 @@ import { Link } from 'react-router-dom'
 import Programas from '../components/Programas'
 import SectionHeader from '../components/ui/SectionHeader'
 import { ArrowRight } from 'lucide-react'
-import { PORTAL_CREDITOS_ACTIVO } from '../config'
+import { usePortalCreditos } from '../context/PortalCreditosContext'
 
 export default function ProgramasPage() {
+  const { hayCreditos } = usePortalCreditos()
   return (
     <main className="pt-[72px]">
       <Programas />
 
       {/* Cómo solicitar — oculto hasta que haya créditos disponibles */}
-      {PORTAL_CREDITOS_ACTIVO && (
+      {hayCreditos && (
         <section className="py-20 bg-gray-50">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <SectionHeader

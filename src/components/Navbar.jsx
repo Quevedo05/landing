@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { navLinks } from '../data/navLinks'
-import { PORTAL_CREDITOS_ACTIVO } from '../config'
+import { usePortalCreditos } from '../context/PortalCreditosContext'
 
 export default function Navbar({ activeSection }) {
+  const { hayCreditos } = usePortalCreditos()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { pathname } = useLocation()
@@ -63,7 +64,7 @@ export default function Navbar({ activeSection }) {
 
         {/* CTA + hamburguesa */}
         <div className="flex-1 flex justify-end items-center gap-2">
-          {PORTAL_CREDITOS_ACTIVO && (
+          {hayCreditos && (
             <Link
               to="/portal-creditos"
               className={`hidden md:inline-flex items-center gap-2 text-sm font-semibold px-6 py-3 rounded-lg transition-all duration-300
@@ -101,7 +102,7 @@ export default function Navbar({ activeSection }) {
               {label}
             </Link>
           ))}
-          {PORTAL_CREDITOS_ACTIVO && (
+          {hayCreditos && (
             <Link
               to="/portal-creditos"
               onClick={() => setMenuOpen(false)}
