@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import FormularioDinamico from '../components/FormularioDinamico'
 import SelectorTipoPersona from '../components/SelectorTipoPersona'
 import { ArrowRight, AlertCircle, ChevronDown, ChevronUp } from 'lucide-react'
-import { getFormulariosActivos } from '../services/formularios.service.js'
+import { getFormulariosActivos, getCreditosPublicos } from '../services/formularios.service.js'
 import { USE_LOCAL_STORAGE } from '../services/api.js'
 
 // ─── Descripciones detalladas por programa ────────────────────────────────────
@@ -191,6 +191,40 @@ const CONDICIONES = {
     },
     { nota: 'Sólo podrá presentarse UN (1) único proyecto por solicitante.' },
   ],
+  'Pequeños Emprendedores de Rivadavia': [
+    {
+      titulo: 'BENEFICIARIOS ELEGIBLES',
+      lista: [
+        'Personas humanas organizadas en torno al autoempleo.',
+        'Domicilio de vivienda dentro del departamento Rivadavia, provincia de San Juan.',
+        'Unidades productivas en ámbitos urbanos o rurales, en funcionamiento en Rivadavia.',
+        'Se encuentren o no registrados ante ARCA, puedan demostrar la existencia de su emprendimiento o presenten un proyecto con potencial de desarrollo.',
+        'Se dará especial preferencia a egresados de las Escuelas de Oficios del departamento de Rivadavia.',
+      ],
+    },
+    { titulo: 'MONTO A FINANCIAR', texto: 'Hasta $1.250.000,00. Aporte No Reembolsable (ANR), sin devolución.' },
+    {
+      titulo: 'COMPONENTES FINANCIABLES',
+      lista: [
+        'Adquisición de bienes de capital, capital de trabajo, insumos, herramientas, materias primas y materiales necesarios para el desarrollo del proyecto.',
+      ],
+    },
+    {
+      titulo: 'DOCUMENTACIÓN REQUERIDA',
+      lista: [
+        'Copia del D.N.I., L.C., L.E. o C.E. del solicitante.',
+        'Constancia de inscripción ante ARCA vigente (en caso de corresponder).',
+        'Un (1) presupuesto formal en pesos argentinos por cada bien a adquirir (hasta 4 proveedores).',
+        'CBU/CVU de los proveedores seleccionados (el dinero se transfiere directamente a su cuenta).',
+        'Constancia de inscripción en ARCA de los proveedores, con actividad acorde al bien que comercializan.',
+      ],
+    },
+    {
+      titulo: 'RENDICIÓN',
+      texto: 'El beneficiario deberá presentar facturas, fotos de los bienes adquiridos y nota de presentación de verificables dentro de los 30 días hábiles desde la finalización del período de ejecución.',
+    },
+    { nota: 'Sólo podrá presentarse UN (1) único proyecto por solicitante. La solicitud se realiza en el portal de Rivadavia.' },
+  ],
   'POTENCIAR EMPRENDEDORES': [
     {
       titulo: 'BENEFICIARIOS ELEGIBLES',
@@ -303,6 +337,7 @@ export default function PortalCreditos() {
   )
 
   const [formularios, setFormularios] = useState([])
+  const [creditos, setCreditos] = useState([])
   const [formularioActivo, setFormularioActivo] = useState(null)
   const [selectorBienes, setSelectorBienes] = useState(null)
   const [cargando, setCargando] = useState(true)
@@ -311,22 +346,28 @@ export default function PortalCreditos() {
   useEffect(() => {
     let cancelled = false
 
-    const cargarFormularios = async () => {
+    const cargarTodo = async () => {
       try {
-        const datos = await getFormulariosActivos()
-        if (!cancelled) setFormularios(datos)
+        const [datosForms, datosCreditos] = await Promise.all([
+          getFormulariosActivos(),
+          getCreditosPublicos(),
+        ])
+        if (!cancelled) {
+          setFormularios(datosForms)
+          setCreditos(datosCreditos)
+        }
       } catch {
-        if (!cancelled) setFormularios([])
+        if (!cancelled) { setFormularios([]); setCreditos([]) }
       } finally {
         if (!cancelled) setCargando(false)
       }
     }
 
-    cargarFormularios()
+    cargarTodo()
 
     if (USE_LOCAL_STORAGE) {
-      window.addEventListener('storage', cargarFormularios)
-      return () => { cancelled = true; window.removeEventListener('storage', cargarFormularios) }
+      window.addEventListener('storage', cargarTodo)
+      return () => { cancelled = true; window.removeEventListener('storage', cargarTodo) }
     }
     return () => { cancelled = true }
   }, [])
@@ -342,7 +383,7 @@ export default function PortalCreditos() {
     const result = []
     Object.entries(grupos).forEach(([programa, forms]) => {
       if (forms.length === 1) {
-        result.push({ ...forms[0], agrupado: false })
+        result.push({ ...forms[0], agrupado: false, _tipo: 'interno' })
       } else {
         const fisica = forms.find(f => f.personasFisicas && !f.personasJuridicas)
         const juridica = forms.find(f => f.personasJuridicas && !f.personasFisicas)
@@ -355,16 +396,38 @@ export default function PortalCreditos() {
           fisica,
           juridica,
           campos: [],
+          _tipo: 'interno',
         })
       }
     })
+
+    // Agregar créditos externos (no repite si ya existe el mismo nombre como formulario)
+    const nombresInternos = new Set(result.map(r => r.nombre?.toLowerCase()))
+    creditos.forEach(c => {
+      if (!nombresInternos.has(c.nombre?.toLowerCase())) {
+        result.push({
+          id: c.id,
+          nombre: c.nombre,
+          programa: c.nombre,
+          descripcion: c.descripcion,
+          agrupado: false,
+          _tipo: 'externo',
+          url_externa: c.url_externa,
+        })
+      }
+    })
+
     return result
-  }, [formularios])
+  }, [formularios, creditos])
 
   const toggleDesc = (programa) =>
     setDescExpandida(prev => ({ ...prev, [programa]: !prev[programa] }))
 
   const handleSolicitar = (formulario) => {
+    if (formulario._tipo === 'externo') {
+      window.open(formulario.url_externa, '_blank', 'noopener,noreferrer')
+      return
+    }
     if (formulario.agrupado) {
       setSelectorBienes(formulario)
     } else {

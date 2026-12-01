@@ -8,3 +8,9 @@ export async function getFormulariosActivos() {
   const data = await api.get('/formularios/publicos/activos')
   return data.formularios || []
 }
+
+export async function getCreditosPublicos() {
+  if (USE_LOCAL_STORAGE) return []
+  const data = await api.get('/creditos/publicos')
+  return data.creditos || []
+}
