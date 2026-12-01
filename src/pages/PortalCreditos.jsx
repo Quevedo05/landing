@@ -285,9 +285,14 @@ const CONDICIONES = {
   ],
 }
 
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function stripPersonaTipo(nombre) {
+  return (nombre || '').replace(/\s*[—–]\s*Persona\s+(Física|Jurídica)\s*$/i, '').trim()
+}
+
 // ─── Descripción detallada ────────────────────────────────────────────────────
 function DescripcionCredito({ programa }) {
-  const secciones = CONDICIONES[programa]
+  const secciones = CONDICIONES[programa] || CONDICIONES[programa.toUpperCase()] || null
   if (!secciones) return null
 
   return (
@@ -375,7 +380,7 @@ export default function PortalCreditos() {
   const formulariosAgrupados = useMemo(() => {
     const grupos = {}
     formularios.forEach(f => {
-      const key = f.programa
+      const key = stripPersonaTipo(f.programa)
       if (!grupos[key]) grupos[key] = []
       grupos[key].push(f)
     })
@@ -383,7 +388,7 @@ export default function PortalCreditos() {
     const result = []
     Object.entries(grupos).forEach(([programa, forms]) => {
       if (forms.length === 1) {
-        result.push({ ...forms[0], agrupado: false, _tipo: 'interno' })
+        result.push({ ...forms[0], programa, nombre: stripPersonaTipo(forms[0].nombre || programa), agrupado: false, _tipo: 'interno' })
       } else {
         const fisica = forms.find(f => f.personasFisicas && !f.personasJuridicas)
         const juridica = forms.find(f => f.personasJuridicas && !f.personasFisicas)
