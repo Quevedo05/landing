@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { getFormulariosActivos } from '../services/formularios.service.js'
+import { getFormulariosActivos, getCreditosPublicos } from '../services/formularios.service.js'
 
 const PortalCreditosCtx = createContext({ hayCreditos: false, cargando: true })
 
@@ -8,8 +8,8 @@ export function PortalCreditosProvider({ children }) {
   const [cargando, setCargando] = useState(true)
 
   useEffect(() => {
-    getFormulariosActivos()
-      .then(datos => setHayCreditos(datos.length > 0))
+    Promise.all([getFormulariosActivos(), getCreditosPublicos()])
+      .then(([forms, creditos]) => setHayCreditos(forms.length > 0 || creditos.length > 0))
       .catch(() => setHayCreditos(false))
       .finally(() => setCargando(false))
   }, [])
